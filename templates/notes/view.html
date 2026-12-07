@@ -1,18 +1,34 @@
 {% extends 'base.html' %}
 {% block title %}{{ note.title }}{% endblock %}
 {% block content %}
-<article class="note">
-    <h2>{{ note.title }}</h2>
-    <p class="text-muted small">Created {{ note.created_at.strftime('%b %d, %Y') }} · updated {{ note.updated_at.strftime('%b %d, %Y %H:%M') }} UTC</p>
+<article>
+    <h1>{{ note.title }}</h1>
+    <p class="muted">Created {{ note.created_at.strftime('%b %d, %Y') }} · updated {{ note.updated_at.strftime('%b %d, %Y %H:%M') }} UTC</p>
     {% if note.body %}
         <div class="note-body">{{ note.body }}</div>
     {% else %}
-        <p class="text-muted"><em>No text yet.</em></p>
+        <p class="muted"><em>No text yet.</em></p>
     {% endif %}
 </article>
-<p>
-    <a class="btn btn-primary" href="{{ url_for('notes.edit', note_id=note.id) }}">Edit</a>
-    <a class="btn btn-default" href="{{ url_for('notes.delete', note_id=note.id) }}">Delete</a>
-    <a class="btn btn-link" href="{{ url_for('notes.index') }}">All notes</a>
+<p class="row">
+    <a class="button primary" href="{{ url_for('notes.edit', note_id=note.id) }}">Edit</a>
+    <a class="button" href="{{ url_for('notes.delete', note_id=note.id) }}">Delete</a>
+    <a href="{{ url_for('notes.index') }}">All notes</a>
 </p>
+
+<section aria-labelledby="related">
+    <h2 id="related">Related notes</h2>
+    {% if related %}
+        <ul class="cards">
+            {% for other, match in related %}
+                <li class="card">
+                    <h3><a href="{{ url_for('notes.view', note_id=other.id) }}">{{ other.title }}</a></h3>
+                    <small class="muted">Similarity {{ '%.2f'|format(match.score) }} · Shared words: {{ match.terms|join(', ') }}</small>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">None of your other notes shares enough words with this one.</p>
+    {% endif %}
+</section>
 {% endblock %}

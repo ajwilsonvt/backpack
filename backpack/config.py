@@ -5,18 +5,26 @@ startup with a ConfigError that names the variable.
 """
 import binascii
 import os
-from collections import namedtuple
+from collections.abc import Mapping
+from typing import NamedTuple
 
-Config = namedtuple('Config', [
-    'store',              # 'memory' (demo data, resets on restart) or 'mysql'
-    'secret_key',         # signs session cookies
-    'secret_is_ephemeral',
-    'mysql',              # MysqlSettings, or None for the memory store
-    'secure_cookies',     # mark cookies Secure (enable behind HTTPS)
-    'port',
-])
 
-MysqlSettings = namedtuple('MysqlSettings', ['host', 'port', 'user', 'password', 'database'])
+class MysqlSettings(NamedTuple):
+    host: str
+    port: int
+    user: str
+    password: str
+    database: str
+
+
+class Config(NamedTuple):
+    store: str                  # 'memory' (demo data, resets on restart) or 'mysql'
+    secret_key: str             # signs session cookies
+    secret_is_ephemeral: bool
+    mysql: MysqlSettings | None  # None for the memory store
+    secure_cookies: bool        # mark cookies Secure (enable behind HTTPS)
+    port: int
+
 
 STORES = ('memory', 'mysql')
 MIN_SECRET_LENGTH = 32
@@ -26,19 +34,22 @@ class ConfigError(Exception):
     """A required setting is missing or invalid."""
 
 
-def load_config(environ=None):
+def load_config(environ: Mapping[str, str] | None = None) -> Config:
     """Builds the immutable Config from a mapping (defaults to os.environ)."""
     env = os.environ if environ is None else environ
 
     store = env.get('BACKPACK_STORE', 'memory')
     if store not in STORES:
-        raise ConfigError('BACKPACK_STORE must be one of: %s' % ', '.join(STORES))
+        raise ConfigError(f"BACKPACK_STORE must be one of: {', '.join(STORES)}")
 
     secret_key = env.get('BACKPACK_SECRET_KEY', '')
     secret_is_ephemeral = False
     if secret_key:
         if len(secret_key) < MIN_SECRET_LENGTH:
-            raise ConfigError('BACKPACK_SECRET_KEY must be at least %d characters' % MIN_SECRET_LENGTH)
+            raise ConfigError(f'BACKPACK_SECRET_KEY must be at least {MIN_SECRET_LENGTH} characters')
+        # The .env.example value is long enough to pass the length check, so refuse it by name.
+        if 'replace-me' in secret_key:
+            raise ConfigError('BACKPACK_SECRET_KEY still holds the .env.example placeholder')
     elif store == 'mysql':
         raise ConfigError('BACKPACK_SECRET_KEY is required when BACKPACK_STORE=mysql')
     else:
@@ -54,11 +65,11 @@ def load_config(environ=None):
         secret_is_ephemeral=secret_is_ephemeral,
         mysql=mysql,
         secure_cookies=_flag(env, 'BACKPACK_SECURE_COOKIES', False),
-        port=_port(env, 'BACKPACK_PORT', 5000),
+        port=_port(env, 'BACKPACK_PORT', 8000),
     )
 
 
-def _mysql_settings(env):
+def _mysql_settings(env: Mapping[str, str]) -> MysqlSettings:
     return MysqlSettings(
         host=_required(env, 'BACKPACK_MYSQL_HOST'),
         port=_port(env, 'BACKPACK_MYSQL_PORT', 3306),
@@ -68,14 +79,14 @@ def _mysql_settings(env):
     )
 
 
-def _required(env, name):
+def _required(env: Mapping[str, str], name: str) -> str:
     value = env.get(name, '')
     if not value:
-        raise ConfigError('%s is required when BACKPACK_STORE=mysql' % name)
+        raise ConfigError(f'{name} is required when BACKPACK_STORE=mysql')
     return value
 
 
-def _flag(env, name, default):
+def _flag(env: Mapping[str, str], name: str, default: bool) -> bool:
     raw = env.get(name)
     if raw is None or raw == '':
         return default
@@ -83,13 +94,13 @@ def _flag(env, name, default):
         return True
     if raw.lower() in ('0', 'false', 'no'):
         return False
-    raise ConfigError('%s must be true or false' % name)
+    raise ConfigError(f'{name} must be true or false')
 
 
-def _port(env, name, default):
+def _port(env: Mapping[str, str], name: str, default: int) -> int:
     raw = env.get(name)
     if raw is None or raw == '':
         return default
     if not raw.isdigit() or not 0 < int(raw) < 65536:
-        raise ConfigError('%s must be a port number between 1 and 65535' % name)
+        raise ConfigError(f'{name} must be a port number between 1 and 65535')
     return int(raw)

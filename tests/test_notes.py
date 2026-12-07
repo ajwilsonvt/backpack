@@ -16,16 +16,16 @@ def test_empty_state(client):
 def test_create_view_edit_delete(client):
     sign_up(client)
     note_id = add_note(client, 'Lecture 1', 'Intro to graphs')
-    assert 'Intro to graphs' in text(client.get('/notes/%d' % note_id))
+    assert 'Intro to graphs' in text(client.get(f'/notes/{note_id}'))
 
-    response = client.post('/notes/%d/edit' % note_id, data={'title': 'Lecture 1 (revised)', 'body': 'Trees too'})
+    response = client.post(f'/notes/{note_id}/edit', data={'title': 'Lecture 1 (revised)', 'body': 'Trees too'})
     assert response.status_code == 302
     page = text(client.get('/notes'))
     assert 'Lecture 1 (revised)' in page
 
-    assert 'cannot be undone' in text(client.get('/notes/%d/delete' % note_id))
-    assert client.post('/notes/%d/delete' % note_id).status_code == 302
-    assert client.get('/notes/%d' % note_id).status_code == 404
+    assert 'cannot be undone' in text(client.get(f'/notes/{note_id}/delete'))
+    assert client.post(f'/notes/{note_id}/delete').status_code == 302
+    assert client.get(f'/notes/{note_id}').status_code == 404
 
 
 def test_validation_keeps_the_draft(client):
@@ -41,7 +41,7 @@ def test_validation_keeps_the_draft(client):
 def test_note_text_is_escaped(client):
     sign_up(client)
     note_id = add_note(client, '<b>bold</b>', '<script>alert(1)</script>')
-    page = text(client.get('/notes/%d' % note_id))
+    page = text(client.get(f'/notes/{note_id}'))
     assert '<script>alert(1)</script>' not in page
     assert '&lt;script&gt;' in page
 
@@ -50,6 +50,6 @@ def test_list_is_newest_first(client):
     sign_up(client)
     first = add_note(client, 'First')
     add_note(client, 'Second')
-    client.post('/notes/%d/edit' % first, data={'title': 'First, edited', 'body': ''})
+    client.post(f'/notes/{first}/edit', data={'title': 'First, edited', 'body': ''})
     page = text(client.get('/notes'))
     assert page.index('First, edited') < page.index('Second')

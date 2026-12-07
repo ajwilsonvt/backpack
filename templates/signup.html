@@ -1,34 +1,23 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import field_error, group_class %}
+{% from '_macros.html' import field_error %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
-<div class="panel panel-default auth-panel">
-    <div class="panel-body">
-        <h2>Create your backpack</h2>
-        <form method="post" action="{{ url_for('auth.signup') }}" novalidate>
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="{{ group_class(errors, 'name') }}">
-                <label for="name" class="control-label">Name</label>
-                <input type="text" id="name" name="name" class="form-control" maxlength="80" autocomplete="name"
-                       value="{{ values.get('name', '') }}" required autofocus>
-                {{ field_error(errors, 'name') }}
-            </div>
-            <div class="{{ group_class(errors, 'email') }}">
-                <label for="email" class="control-label">Email</label>
-                <input type="email" id="email" name="email" class="form-control" maxlength="254" autocomplete="email"
-                       value="{{ values.get('email', '') }}" required>
-                {{ field_error(errors, 'email') }}
-            </div>
-            <div class="{{ group_class(errors, 'password') }}">
-                <label for="password" class="control-label">Password</label>
-                <input type="password" id="password" name="password" class="form-control" minlength="10" maxlength="128"
-                       autocomplete="new-password" aria-describedby="password-help" required>
-                <span class="help-block" id="password-help">At least 10 characters.</span>
-                {{ field_error(errors, 'password') }}
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">Sign up</button>
-        </form>
-        <p class="text-muted switch-auth">Already have an account? <a href="{{ url_for('auth.signin') }}">Sign in</a></p>
-    </div>
-</div>
+<h1>Create your backpack</h1>
+<form method="post" action="{{ url_for('auth.signup') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">Name
+        <input type="text" name="name" maxlength="80" autocomplete="name" value="{{ values.get('name', '') }}" required autofocus>
+        {{ field_error(errors, 'name') }}
+    </label>
+    <label class="field">Email
+        <input type="email" name="email" maxlength="254" autocomplete="email" value="{{ values.get('email', '') }}" required>
+        {{ field_error(errors, 'email') }}
+    </label>
+    <label class="field">Password (at least 10 characters)
+        <input type="password" name="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+        {{ field_error(errors, 'password') }}
+    </label>
+    <button type="submit" class="primary">Sign up</button>
+</form>
+<p>Already have an account? <a href="{{ url_for('auth.signin') }}">Sign in</a></p>
 {% endblock %}

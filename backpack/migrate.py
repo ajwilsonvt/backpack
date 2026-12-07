@@ -14,11 +14,11 @@ MIGRATIONS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__
 FILE_PATTERN = re.compile(r'^(\d{3})_[a-z0-9_]+\.sql$')
 
 
-def split_statements(sql):
+def split_statements(sql: str) -> list[str]:
     """Splits a script into statements, honoring DELIMITER lines and skipping comments."""
-    statements = []
+    statements: list[str] = []
     delimiter = ';'
-    buffer = []
+    buffer: list[str] = []
     for line in sql.splitlines():
         stripped = line.strip()
         directive = re.match(r'^DELIMITER\s+(\S+)\s*$', stripped, re.IGNORECASE)
@@ -37,9 +37,9 @@ def split_statements(sql):
     return statements
 
 
-def pending_migrations(applied):
+def pending_migrations(applied: set[int]) -> list[tuple[int, str]]:
     """Returns (version, path) for every migration file not yet applied, in order."""
-    found = []
+    found: list[tuple[int, str]] = []
     for name in sorted(os.listdir(MIGRATIONS_DIR)):
         match = FILE_PATTERN.match(name)
         if match and int(match.group(1)) not in applied:
@@ -47,19 +47,22 @@ def pending_migrations(applied):
     return found
 
 
-def main(argv):
+def main(argv: list[str]) -> None:
     import pymysql
+
     from backpack.config import ConfigError, load_config
 
     dry_run = '--dry-run' in argv
     try:
         config = load_config()
     except ConfigError as error:
-        sys.exit('Configuration error: %s' % error)
+        sys.exit(f'Configuration error: {error}')
     if config.store != 'mysql':
         sys.exit('Migrations target MySQL; set BACKPACK_STORE=mysql and the BACKPACK_MYSQL_* variables.')
 
     settings = config.mysql
+    if settings is None:
+        sys.exit('BACKPACK_MYSQL_* settings are missing.')
     connection = pymysql.connect(host=settings.host, port=settings.port, user=settings.user,
                                  password=settings.password, database=settings.database,
                                  charset='utf8mb4', autocommit=True)
@@ -69,15 +72,15 @@ def main(argv):
                            ' version INT NOT NULL PRIMARY KEY,'
                            ' applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)')
             cursor.execute('SELECT version FROM schema_version')
-            applied = set(row[0] for row in cursor.fetchall())
+            applied = {row[0] for row in cursor.fetchall()}
             pending = pending_migrations(applied)
             if not pending:
                 print('Database is up to date.')
             for version, path in pending:
                 with open(path, encoding='utf-8') as handle:
                     statements = split_statements(handle.read())
-                print('%s %s (%d statements)' % ('Would apply' if dry_run else 'Applying',
-                                                 os.path.basename(path), len(statements)))
+                action = 'Would apply' if dry_run else 'Applying'
+                print(f'{action} {os.path.basename(path)} ({len(statements)} statements)')
                 if dry_run:
                     continue
                 for statement in statements:

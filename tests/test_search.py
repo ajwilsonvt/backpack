@@ -1,6 +1,7 @@
+from conftest import add_note, sign_up, text
+
 from backpack import search
 from backpack.store import Note
-from conftest import add_note, sign_up, text
 
 
 def test_parse_query_drops_short_words_and_stopwords():

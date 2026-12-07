@@ -13,8 +13,8 @@ def test_other_users_notes_are_invisible_and_immutable(app, store):
     assert 'Alice private plans' not in text(bob.get('/notes'))
     for path in ('/notes/%d', '/notes/%d/edit', '/notes/%d/delete'):
         assert bob.get(path % secret_id).status_code == 404
-    assert bob.post('/notes/%d/edit' % secret_id, data={'title': 'hacked', 'body': ''}).status_code == 404
-    assert bob.post('/notes/%d/delete' % secret_id).status_code == 404
+    assert bob.post(f'/notes/{secret_id}/edit', data={'title': 'hacked', 'body': ''}).status_code == 404
+    assert bob.post(f'/notes/{secret_id}/delete').status_code == 404
     assert 'Alice private plans' not in text(bob.get('/notes?q=surprise party'))
 
     alice_user = store.find_user_by_email('alice@example.com')

@@ -7,7 +7,7 @@ def test_sign_up_signs_in_and_hashes_the_password(client, store):
     user = store.find_user_by_email('ada@example.com')
     assert user is not None
     assert PASSWORD not in user.password_hash
-    assert user.password_hash.startswith('pbkdf2:sha256:')
+    assert user.password_hash.startswith('pbkdf2:sha256:')  # the test method
     assert client.get('/notes').status_code == 200
 
 
@@ -66,3 +66,18 @@ def test_session_cookie_is_hardened(client):
     assert 'HttpOnly' in cookie
     assert 'SameSite=Lax' in cookie
     assert response.headers['X-Frame-Options'] == 'DENY'
+
+
+def test_repeated_failures_are_rate_limited(client):
+    sign_up(client)
+    client.post('/signout')
+    for _ in range(5):
+        assert sign_in(client, password='wrong password!').status_code == 401
+    blocked = sign_in(client)
+    assert blocked.status_code == 429
+    assert int(blocked.headers['Retry-After']) > 0
+
+
+def test_pages_forbid_inline_script(client):
+    policy = client.get('/signin').headers['Content-Security-Policy']
+    assert "default-src 'self'" in policy and 'unsafe-inline' not in policy

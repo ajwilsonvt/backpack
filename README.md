@@ -1,25 +1,25 @@
 # Backpack
 
-**Python · Flask · MySQL · Bootstrap 3**
+**Python 3.13 · Flask 3.1 · MySQL · server-rendered HTML**
 
-A private notes journal. Users sign up, write notes, and search them with ranked, highlighted full-text results. Every query is scoped to the signed-in owner.
+A private notes journal. Users sign up, write notes, and search them with ranked, highlighted full-text results, and see which notes relate to each other and why. Every query is scoped to the signed-in owner.
 
 ## Requirements
 
-- Python 3.5 (a `conda` environment is provided)
-- MySQL 5.7+ for persistent storage. Optional: by default the app runs on a seeded in-memory store.
+- Python 3.13 (a `conda` environment is provided). The demo needs nothing else.
+- A MySQL 8 install for persistent storage. No packaged path removes that requirement.
 
 ## Run
 
 ```sh
 conda env create -f environment.yml && conda activate backpack
-make dev          # demo mode: no database needed, opens http://127.0.0.1:5000
+make dev          # demo mode: no database needed, opens http://127.0.0.1:8000
 ```
 
 The demo account appears on the landing page. To use MySQL, copy `.env.example` to `.env`, set `BACKPACK_STORE=mysql` and the `BACKPACK_MYSQL_*` values, then run:
 
 ```sh
-make migrate      # tables, FULLTEXT index, stored procedures
+make migrate      # tables, indexes, stored procedures, related-notes backfill
 make seed         # optional demo account
 make dev
 ```
@@ -27,8 +27,9 @@ make dev
 ## Test
 
 ```sh
-make test         # auth, owner isolation, CRUD, search, config, store contract
+make test         # auth, rate limit, isolation, CRUD, search, related notes, store contract
 make lint
+make typecheck    # strict mypy
 ```
 
 ## Layout

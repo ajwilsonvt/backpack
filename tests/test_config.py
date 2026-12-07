@@ -23,6 +23,12 @@ def test_mysql_requires_an_explicit_secret():
     assert 'BACKPACK_SECRET_KEY' in str(error.value)
 
 
+def test_the_example_placeholder_secret_is_refused():
+    with pytest.raises(ConfigError) as error:
+        load_config({'BACKPACK_SECRET_KEY': 'xxx-replace-me-with-64-hex-characters'})
+    assert 'placeholder' in str(error.value)
+
+
 def test_complete_mysql_configuration():
     config = load_config({
         'BACKPACK_STORE': 'mysql', 'BACKPACK_SECRET_KEY': 'k' * 40,

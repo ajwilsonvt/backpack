@@ -11,7 +11,7 @@ PASSWORD = 'correct horse battery'
 
 @pytest.fixture(autouse=True)
 def fast_hashing(monkeypatch):
-    # Production uses 600k PBKDF2 iterations; tests only need a valid hash.
+    # Production uses scrypt; tests only need a valid hash.
     monkeypatch.setattr(security, 'PASSWORD_METHOD', 'pbkdf2:sha256:1000')
 
 

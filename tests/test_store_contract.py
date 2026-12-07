@@ -28,7 +28,7 @@ def store(request):
 def _user(store, email):
     # A unique suffix lets the MySQL run repeat against the same database.
     local, domain = email.split('@')
-    return store.create_user('Tester', '%s-%s@%s' % (local, uuid.uuid4().hex[:8], domain), 'hash')
+    return store.create_user('Tester', f'{local}-{uuid.uuid4().hex[:8]}@{domain}', 'hash')
 
 
 def test_users_are_unique_by_email(store):
@@ -64,3 +64,16 @@ def test_search_requires_all_terms_and_respects_owner(store):
     hits = store.search_notes(owner.id, ['entrop', 'enthalp'])
     assert [hit.note.id for hit in hits] == [both.id]
     assert store.search_notes(owner.id, []) == []
+
+
+def test_index_is_owner_scoped(store):
+    owner = _user(store, 'contract-index@example.com')
+    other = _user(store, 'contract-index-other@example.com')
+    first = store.add_note(owner.id, 'One', 'text')
+    second = store.add_note(owner.id, 'Two', 'text')
+    foreign = store.add_note(other.id, 'Three', 'text')
+
+    store.replace_index(owner.id, [(first.id, 'text', 1.0), (second.id, 'text', 0.5), (foreign.id, 'text', 1.0)])
+
+    assert store.shared_terms(owner.id, first.id) == [(second.id, 'text', 0.5)]
+    assert store.shared_terms(other.id, first.id) == []

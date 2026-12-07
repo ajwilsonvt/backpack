@@ -3,45 +3,39 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
     <title>{% block title %}{% endblock %}{% if self.title() %} · {% endif %}Backpack</title>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"
-          integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u"
-          crossorigin="anonymous">
     <link rel="stylesheet" href="{{ url_for('static', filename='stylesheets/backpack.css') }}">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </head>
 <body>
-<div class="container narrow">
-    <header class="header clearfix">
-        <nav>
-            <ul class="nav nav-pills pull-right">
-                {% if g.user %}
-                    <li{% if request.endpoint == 'notes.index' %} class="active"{% endif %}><a href="{{ url_for('notes.index') }}">Notes</a></li>
-                    <li{% if request.endpoint == 'notes.create' %} class="active"{% endif %}><a href="{{ url_for('notes.create') }}">New note</a></li>
-                    <li>
-                        <form class="nav-form" method="post" action="{{ url_for('auth.signout') }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-link">Sign out</button>
-                        </form>
-                    </li>
-                {% else %}
-                    <li{% if request.endpoint == 'auth.signin' %} class="active"{% endif %}><a href="{{ url_for('auth.signin') }}">Sign in</a></li>
-                    <li{% if request.endpoint == 'auth.signup' %} class="active"{% endif %}><a href="{{ url_for('auth.signup') }}">Sign up</a></li>
-                {% endif %}
-            </ul>
-        </nav>
-        <h3 class="text-muted brand"><a href="{{ url_for('home') }}"><span class="glyphicon glyphicon-briefcase" aria-hidden="true"></span> backpack</a></h3>
-    </header>
+<header>
+    <a href="{{ url_for('home') }}"><strong>backpack</strong></a>
+    <nav aria-label="Main">
+        {% if g.user %}
+            <a href="{{ url_for('notes.index') }}"{% if request.endpoint == 'notes.index' %} aria-current="page"{% endif %}>Notes</a>
+            <a href="{{ url_for('notes.create') }}"{% if request.endpoint == 'notes.create' %} aria-current="page"{% endif %}>New note</a>
+            <form method="post" action="{{ url_for('auth.signout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Sign out</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('auth.signin') }}">Sign in</a>
+            <a href="{{ url_for('auth.signup') }}">Sign up</a>
+        {% endif %}
+        <button type="button" data-theme-toggle hidden>Theme</button>
+    </nav>
+</header>
 
-    <main>
-        {% for category, message in get_flashed_messages(with_categories=true) %}
-            <div class="alert alert-{{ 'success' if category == 'success' else 'info' }}" role="status">{{ message }}</div>
-        {% endfor %}
-        {% block content %}{% endblock %}
-    </main>
+<main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="card" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
 
-    <footer class="footer">
-        <p>Backpack · your notes stay private to your account{% if demo_account %} · demo data resets when the server restarts{% endif %}</p>
-    </footer>
-</div>
+<footer class="muted">
+    <p>Your notes stay private to your account{% if demo_account %} · demo data resets when the server restarts{% endif %}</p>
+</footer>
 </body>
 </html>

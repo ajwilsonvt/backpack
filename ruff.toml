@@ -1,0 +1,9 @@
+line-length = 120
+target-version = "py313"
+
+[lint]
+# Every function in the app carries type hints; mypy checks them.
+extend-select = ["ANN"]
+
+[lint.per-file-ignores]
+"tests/**" = ["ANN"]

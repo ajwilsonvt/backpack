@@ -10,15 +10,15 @@ from backpack import create_app
 from backpack.config import ConfigError, load_config
 
 
-def main(argv):
+def main(argv: list[str]) -> None:
     try:
         config = load_config()
     except ConfigError as error:
-        sys.exit('Configuration error: %s' % error)
+        sys.exit(f'Configuration error: {error}')
 
     app = create_app(config)
-    url = 'http://127.0.0.1:%d/' % config.port
-    print('Backpack (%s store) at %s' % (config.store, url))
+    url = f'http://127.0.0.1:{config.port}/'
+    print(f'Backpack ({config.store} store) at {url}')
     if config.secret_is_ephemeral:
         print('Demo mode: sessions and data reset when the server stops.')
     if '--no-browser' not in argv:
