@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Search{% endblock %}
+{% block content %}
+{% include 'notes/_search_form.html' %}
+
+{% if query.ignored %}
+    <p class="text-muted small">Ignored short or very common words: {{ query.ignored|join(', ') }}.</p>
+{% endif %}
+
+{% if not query.terms %}
+    <div class="alert alert-info" role="status">Search for words of three or more letters.</div>
+{% elif results %}
+    <p class="text-muted" role="status">{{ results|length }} note{{ '' if results|length == 1 else 's' }} contain{{ 's' if results|length == 1 else '' }} every search word.</p>
+    <div class="list-group">
+        {% for result in results %}
+            <a href="{{ url_for('notes.view', note_id=result.note.id) }}" class="list-group-item">
+                <h4 class="list-group-item-heading">{{ result.title }}</h4>
+                <p class="list-group-item-text">{{ result.snippet }}</p>
+                <small class="text-muted">Matched {{ result.matched|join(', ') }} · relevance {{ '%.2f'|format(result.score) }}</small>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state text-center">
+        <h3>No notes match</h3>
+        <p class="text-muted">Every word must appear in a note's title or text. Try fewer words.</p>
+        <a href="{{ url_for('notes.index') }}">Show all notes</a>
+    </div>
+{% endif %}
+{% endblock %}

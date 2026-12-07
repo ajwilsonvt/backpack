@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ note.title }}{% endblock %}
+{% block content %}
+<article class="note">
+    <h2>{{ note.title }}</h2>
+    <p class="text-muted small">Created {{ note.created_at.strftime('%b %d, %Y') }} · updated {{ note.updated_at.strftime('%b %d, %Y %H:%M') }} UTC</p>
+    {% if note.body %}
+        <div class="note-body">{{ note.body }}</div>
+    {% else %}
+        <p class="text-muted"><em>No text yet.</em></p>
+    {% endif %}
+</article>
+<p>
+    <a class="btn btn-primary" href="{{ url_for('notes.edit', note_id=note.id) }}">Edit</a>
+    <a class="btn btn-default" href="{{ url_for('notes.delete', note_id=note.id) }}">Delete</a>
+    <a class="btn btn-link" href="{{ url_for('notes.index') }}">All notes</a>
+</p>
+{% endblock %}

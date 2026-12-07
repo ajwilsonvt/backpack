@@ -1,38 +1,24 @@
-<!DOCTYPE html>
-<html lang ="en">
-<head>
-    <title>backpack</title>
-    <link href="http://getbootstrap.com/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="http://getbootstrap.com/examples/jumbotron-narrow/jumbotron-narrow.css" rel="stylesheet">
-    <link href="../static/stylesheets/signup.css" rel="stylesheet">
-</head>
-
-<body>
-    <div class="container">
-        <div class="header">
-            <nav>
-                <ul class="nav nav-pills pull-right">
-                    <li role="presentation" ><a href="/">home</a></li>
-                    <li role="presentation" class="active"><a href="#">sign in</a></li>
-                </ul>
-            </nav>
-                <h3 class="text-muted"><a href="/">backpack</a></h3>
-        </div>
-
-        <div class="jumbotron">
-            <h1>backpack</h1>
-                <form class="form-signin" action="/validateLogin" method="post">
-                    <label for="inputEmail" class="sr-only">email address</label>
-                        <input type="email" name="inputEmail" id="inputEmail" class="form-control" placeholder="email address" required autofocus>
-                    <label for="inputPassword" class="sr-only">password</label>
-                        <input type="password" name="inputPassword" id="inputPassword" class="form-control" placeholder="password" required>
-                    <button id="btnSignIn" class="btn btn-lg btn-primary btn-block" type="submit">sign in</button>
-                </form>
-        </div>
-
-        <footer class="footer">
-            <p>backpack</p>
-        </footer>
+{% extends 'base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="panel panel-default auth-panel">
+    <div class="panel-body">
+        <h2>Welcome back</h2>
+        {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+        <form method="post" action="{{ url_for('auth.signin', next=request.args.get('next')) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="email" class="control-label">Email</label>
+                <input type="email" id="email" name="email" class="form-control" autocomplete="username"
+                       value="{{ email }}" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password" class="control-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        </form>
+        <p class="text-muted switch-auth">New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></p>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}

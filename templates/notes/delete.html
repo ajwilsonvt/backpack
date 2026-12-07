@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete note{% endblock %}
+{% block content %}
+<div class="panel panel-danger">
+    <div class="panel-heading"><h2 class="panel-title">Delete &ldquo;{{ note.title }}&rdquo;?</h2></div>
+    <div class="panel-body">
+        <p>This cannot be undone.</p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">Delete note</button>
+            <a class="btn btn-link" href="{{ url_for('notes.view', note_id=note.id) }}">Keep it</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

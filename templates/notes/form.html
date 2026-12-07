@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field_error, group_class %}
+{% block title %}{{ 'Edit note' if note else 'New note' }}{% endblock %}
+{% block content %}
+<h2>{{ 'Edit note' if note else 'New note' }}</h2>
+<form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="{{ group_class(errors, 'title') }}">
+        <label for="title" class="control-label">Title</label>
+        <input type="text" id="title" name="title" class="form-control" maxlength="120" value="{{ values.title }}" required autofocus>
+        {{ field_error(errors, 'title') }}
+    </div>
+    <div class="{{ group_class(errors, 'body') }}">
+        <label for="body" class="control-label">Note</label>
+        <textarea id="body" name="body" class="form-control" rows="12" maxlength="10000">{{ values.body }}</textarea>
+        {{ field_error(errors, 'body') }}
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a class="btn btn-link" href="{{ url_for('notes.view', note_id=note.id) if note else url_for('notes.index') }}">Cancel</a>
+</form>
+{% endblock %}

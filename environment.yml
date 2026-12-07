@@ -1,0 +1,8 @@
+name: backpack
+channels:
+  - defaults
+dependencies:
+  - python=3.5
+  - pip
+  - pip:
+      - -r requirements-dev.txt

@@ -1,50 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <title>backpack</title>
-    <link href="http://getbootstrap.com/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="http://getbootstrap.com/examples/jumbotron-narrow/jumbotron-narrow.css" rel="stylesheet">
-    <link href="../static/stylesheets/signup.css" rel="stylesheet">
-</head>
-
-<body>
-    <div class="container">
-        <div class="header">
-            <nav>
-                <ul class="nav nav-pills pull-right">
-                    <li role="presentation" ><a href="/">home</a></li>
-                    <li role="presentation"><a href="/showSignIn">sign in</a></li>
-                </ul>
-            </nav>
-                <h3 class="text-muted"><a href="/">backpack</a></h3>
-        </div>
-
-        <div class="jumbotron">
-            <h1>backpack</h1>
-                <form id="formSignUp" class="form-signin">
-                    <label for="inputName" class="sr-only">name</label>
-                        <input type="name" name="inputName" id="inputName" class="form-control" placeholder=name autofocus>
-
-                    <label for="inputEmail" class="sr-only">email address</label>
-                        <input type="email" name="inputEmail" id="inputEmail" class="form-control" placeholder="email address">
-
-                    <label for="inputPassword" class="sr-only">password</label>
-                        <input type="password" name="inputPassword" id="inputPassword" class="form-control" placeholder="password">
-
-                    <button id="btnSignUp" class="btn btn-lg btn-primary btn-block" type="button">submit</button>
-                </form>
-                <!--start dynamic section-->
-                    <h2 id="successMessage" class="text-success"></h2>
-                    <h4 id="errorMessage" class="text-danger"></h4>
-                <!--end dynamic section-->
-        </div>
-
-        <footer class="footer">
-            <p>backpack</p>
-        </footer>
+{% extends 'base.html' %}
+{% from '_macros.html' import field_error, group_class %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="panel panel-default auth-panel">
+    <div class="panel-body">
+        <h2>Create your backpack</h2>
+        <form method="post" action="{{ url_for('auth.signup') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="{{ group_class(errors, 'name') }}">
+                <label for="name" class="control-label">Name</label>
+                <input type="text" id="name" name="name" class="form-control" maxlength="80" autocomplete="name"
+                       value="{{ values.get('name', '') }}" required autofocus>
+                {{ field_error(errors, 'name') }}
+            </div>
+            <div class="{{ group_class(errors, 'email') }}">
+                <label for="email" class="control-label">Email</label>
+                <input type="email" id="email" name="email" class="form-control" maxlength="254" autocomplete="email"
+                       value="{{ values.get('email', '') }}" required>
+                {{ field_error(errors, 'email') }}
+            </div>
+            <div class="{{ group_class(errors, 'password') }}">
+                <label for="password" class="control-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control" minlength="10" maxlength="128"
+                       autocomplete="new-password" aria-describedby="password-help" required>
+                <span class="help-block" id="password-help">At least 10 characters.</span>
+                {{ field_error(errors, 'password') }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign up</button>
+        </form>
+        <p class="text-muted switch-auth">Already have an account? <a href="{{ url_for('auth.signin') }}">Sign in</a></p>
     </div>
-
-    <script type="text/javascript" src="../static/javascripts/jquery.min.js"></script>
-    <script type="text/javascript" src="../static/javascripts/signup.js"></script>
-</body>
-</html>
+</div>
+{% endblock %}

@@ -1,39 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <title>backpack</title>
-    <link href="http://getbootstrap.com/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="http://getbootstrap.com/examples/jumbotron-narrow/jumbotron-narrow.css" rel="stylesheet">
-</head>
+{% extends 'base.html' %}
+{% block content %}
+<div class="jumbotron">
+    <h1>backpack</h1>
+    <p class="lead">A private place for class notes, reading lists and ideas, with full-text search across everything you write.</p>
+    <p>
+        <a class="btn btn-lg btn-success" href="{{ url_for('auth.signup') }}" role="button">Create an account</a>
+        <a class="btn btn-lg btn-default" href="{{ url_for('auth.signin') }}" role="button">Sign in</a>
+    </p>
+    {% if demo_account %}
+        <p class="demo-hint">Just looking? Sign in as <code>{{ demo_account[0] }}</code> with password <code>{{ demo_account[1] }}</code>.</p>
+    {% endif %}
+</div>
 
-<body>
-    <div class="container">
-        <div class="header">
-            <nav>
-                <ul class="nav nav-pills pull-right">
-                    <li role="presentation" class="active"><a href="#">home</a></li>
-                    <li role="presentation"><a href="/showSignIn">sign in</a></li>
-                    <!--<li role="presentation"><a href="#">sign up</a></li>-->
-                </ul>
-            </nav>
-            <h3 class="text-muted"><a href="#">backpack</a></h3>
-        </div>
-
-        <div class="jumbotron">
-            <h1>backpack</h1>
-            <p class="lead"></p>
-            <p><a class="btn btn-lg btn-success" href="/showSignUp" role="button">sign up</a></p>
-        </div>
-
-        <div class="row marketing">
-            <div class="col-lg-6">
-                <p class="text-center">use this app to save all of your notes!</p>
-                <br>
-        </div>
-
-        <footer class="footer">
-            <p>backpack</p>
-        </footer>
+<div class="row marketing">
+    <div class="col-sm-4">
+        <h4>Private by design</h4>
+        <p>Every note belongs to one account, and every lookup is scoped to its owner.</p>
     </div>
-</body>
-</html>
+    <div class="col-sm-4">
+        <h4>Ranked search</h4>
+        <p>Find notes by any words they contain, with the best matches and highlighted excerpts first.</p>
+    </div>
+    <div class="col-sm-4">
+        <h4>Simple</h4>
+        <p>Titles and text. No formatting to fight with, nothing to install.</p>
+    </div>
+</div>
+{% endblock %}

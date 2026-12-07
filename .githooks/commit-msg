@@ -1,0 +1,13 @@
+#!/bin/sh
+# Rejects a body welded to the subject, an over-long subject, and a missing type.
+subject="$(sed -n 1p "$1")"
+fail() { printf 'commit-msg: %s\n  %s\n' "$1" "$subject" >&2; exit 1; }
+case "$subject" in Merge\ *|Revert\ *) exit 0 ;; esac
+[ -z "$(sed -n 2p "$1")" ] || fail "line 2 must be blank"
+[ "${#subject}" -le 55 ] || fail "subject is ${#subject} characters, over 55"
+printf '%s\n' "$subject" | grep -Eq '^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9-]+\))?!?: [^ ]' \
+  || fail "subject needs a Conventional Commits type"
+for config in commitlint.config.* .commitlintrc*; do
+  [ -e "$config" ] && [ -x node_modules/.bin/commitlint ] && exec node_modules/.bin/commitlint --edit "$1"
+done
+exit 0

@@ -1,2 +1,12 @@
-# ignore
+# Environment and secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+*.egg-info/
+
+# OS
 .DS*

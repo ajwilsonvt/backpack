@@ -1,0 +1,7 @@
+{% macro field_error(errors, name) -%}
+    {% if errors.get(name) %}<span class="help-block" id="{{ name }}-error">{{ errors[name] }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro group_class(errors, name) -%}
+    form-group{% if errors.get(name) %} has-error{% endif %}
+{%- endmacro %}
